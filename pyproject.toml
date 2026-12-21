@@ -1,0 +1,46 @@
+[build-system]
+requires = ["hatchling>=1.33"]
+build-backend = "hatchling.build"
+
+[project]
+name = "leakhalt"
+dynamic = ["version"]
+description = "Git hook that blocks a commit containing an API key, a token or a .env file"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "0qjr" }]
+requires-python = ">=3.11"
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=9.2,<10", "ruff>=0.17.8,<0.18"]
+
+[project.scripts]
+leakhalt = "leakhalt.cli:main"
+
+[project.urls]
+Repository = "https://github.com/0qjr/leakhalt"
+
+[tool.hatch.version]
+path = "src/leakhalt/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/leakhalt"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src", "tests", "README.md", "README.fr.md", "LICENSE"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "S"]
+ignore = ["S603", "S607"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101", "S105", "S106", "S311"]
