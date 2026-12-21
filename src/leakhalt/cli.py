@@ -1,6 +1,7 @@
 import argparse
 import sys
 from collections.abc import Sequence
+from io import TextIOWrapper
 from pathlib import Path
 
 from leakhalt import __version__
@@ -126,6 +127,11 @@ def scan_path(target: Path) -> tuple[list[Finding], list[UnreadableFile]]:
     return list(findings), unreadable
 
 
+def prepare_output(stream: TextIOWrapper) -> None:
+    encoding = stream.encoding if stream.isatty() else "utf-8"
+    stream.reconfigure(encoding=encoding, errors="backslashreplace")
+
+
 def run_command(language: str, options: argparse.Namespace) -> int:
     match options.command:
         case "install":
@@ -139,8 +145,8 @@ def run_command(language: str, options: argparse.Namespace) -> int:
 
 
 def main(arguments: Sequence[str] | None = None) -> int:
-    sys.stdout.reconfigure(errors="backslashreplace")
-    sys.stderr.reconfigure(errors="backslashreplace")
+    for stream in (sys.stdout, sys.stderr):
+        prepare_output(stream)
     given = sys.argv[1:] if arguments is None else arguments
     language = select_language(given)
     options = build_parser(language).parse_args(given)
